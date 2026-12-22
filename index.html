@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Zone — O‘quv markazi</title>
+  <style>
+    :root {
+      --bg: #060914;
+      --card: rgba(15, 23, 45, 0.78);
+      --card-solid: #0f172d;
+      --header-bg: rgba(6, 9, 20, 0.84);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --grid: rgba(148, 163, 184, 0.06);
+      --cyan: #22d3ee;
+      --indigo: #6366f1;
+      --amber: #fbbf24;
+      --price-color: #fbbf24;
+      --grad-main: linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #8b5cf6 100%);
+      --grad-gold: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
+      --header-bg: rgba(248, 250, 252, 0.88);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.1);
+      --grid: rgba(15, 23, 42, 0.045);
+      --price-color: #b45309;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px; line-height: 1.55;
+      background: var(--bg); color: var(--text); overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: var(--grad-main); z-index: 100;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
+    }
+    .bg-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .bg-grid {
+      position: absolute; inset: -40px;
+      background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at 50% 25%, #000 18%, transparent 78%);
+      animation: gridDrift 26s linear infinite;
+    }
+    @keyframes gridDrift { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(36px,36px,0); } }
+    .orb { position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.28; animation: float 16s ease-in-out infinite alternate; }
+    .orb-1 { width: 340px; height: 340px; background: var(--indigo); top: -80px; left: -100px; }
+    .orb-2 { width: 300px; height: 300px; background: var(--cyan); top: 35%; right: -90px; animation-delay: -5s; }
+    .orb-3 { width: 260px; height: 260px; background: var(--amber); bottom: -80px; left: 20%; opacity: 0.16; animation-delay: -10s; }
+    @keyframes float { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(40px,35px) scale(1.12); } }
+
+    .wrap { width: min(620px, 100% - 28px); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: var(--header-bg); border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 18px; }
+    .logo-dot {
+      width: 46px; height: 46px; border-radius: 14px; overflow: hidden;
+      background: var(--grad-main); color: #fff;
+      display: grid; place-items: center; font-size: 17px; font-weight: 900;
+      box-shadow: 0 0 22px rgba(99, 102, 241, 0.45);
+      flex-shrink: 0;
+    }
+    .logo-dot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand small { display: block; font-size: 10px; letter-spacing: 1.8px; color: var(--muted); }
+    .nav-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 16px; cursor: pointer;
+    }
+    .drawer { display: grid; grid-template-rows: 0fr; overflow: hidden; transition: grid-template-rows 0.3s ease; }
+    .drawer.open { grid-template-rows: 1fr; border-top: 1px solid var(--border); }
+    .drawer-inner { overflow: hidden; display: flex; flex-direction: column; }
+    .drawer a { color: var(--text); text-decoration: none; padding: 12px 4px; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .drawer a:last-child { border-bottom: 0; }
+
+    section { padding: 26px 0; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; letter-spacing: 1.6px;
+      text-transform: uppercase; color: var(--cyan); margin-bottom: 10px;
+    }
+    .eyebrow::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 12px var(--cyan); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.55; } }
+    h1 { font-size: clamp(30px, 7vw, 42px); line-height: 1.12; margin-bottom: 12px; }
+    .grad-text {
+      background: linear-gradient(120deg, #22d3ee, #818cf8, #fbbf24, #22d3ee);
+      background-size: 240% 240%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: textShift 7s ease infinite;
+    }
+    @keyframes textShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    h2 { font-size: 25px; margin-bottom: 14px; }
+
+    .btn {
+      position: relative; overflow: hidden;
+      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 18px; border-radius: 15px; font-size: 15px; font-weight: 700;
+      text-decoration: none; border: 1px solid var(--border); cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-primary { background: var(--grad-main); color: #fff; border: 0; box-shadow: 0 14px 32px rgba(99, 102, 241, 0.38); }
+    .btn-ghost { background: var(--card); color: var(--text); }
+    .btn-gold { background: var(--grad-gold); color: #111827; border: 0; }
+    .btn-stack { display: grid; gap: 10px; margin-top: 18px; }
+
+    .card {
+      --mx: 50%; --my: 50%;
+      position: relative; overflow: hidden;
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 18px; margin-bottom: 12px; box-shadow: var(--shadow);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(260px circle at var(--mx) var(--my), rgba(34, 211, 238, 0.16), transparent 65%);
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover { border-color: rgba(34, 211, 238, 0.45); }
+    .card-highlight { border-color: rgba(99, 102, 241, 0.55); }
+    .price { margin: 6px 0 12px; font-weight: 800; color: var(--price-color); font-size: 18px; }
+    .muted { color: var(--muted); font-size: 14px; }
+
+    .team-hero-img {
+      width: 100%; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--card-solid);
+      display: grid; place-items: center; font-weight: 800; color: var(--cyan); font-size: 16px;
+      margin-bottom: 14px;
+    }
+    .team-hero-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+
+    .teacher-row { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; }
+    @media (max-width: 460px) {
+      .teacher-row { grid-template-columns: 88px 1fr; gap: 12px; }
+    }
+    .avatar {
+      width: 100%; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(99, 102, 241, 0.28));
+      display: grid; place-items: center; font-weight: 800; font-size: 24px;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--card); border: 1px solid var(--border); }
+
+    .register-card {
+      background: linear-gradient(160deg, rgba(15, 23, 45, 0.95), rgba(30, 27, 75, 0.88));
+      border: 1px solid rgba(34, 211, 238, 0.38); border-radius: 24px; padding: 22px;
+    }
+    html[data-theme="light"] .register-card { background: linear-gradient(160deg, #ffffff, #eef2ff); }
+    label { display: grid; gap: 6px; font-size: 13px; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 13px 14px; border-radius: 13px; font-size: 16px;
+      border: 1px solid var(--border); background: var(--card-solid); color: var(--text); outline: none;
+    }
+    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .slot { padding: 11px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-solid); color: var(--text); font-weight: 700; cursor: pointer; }
+    .slot.active { background: var(--grad-main); color: #fff; border-color: transparent; }
+
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.55s ease, transform 0.55s ease; }
+    .reveal.show { opacity: 1; transform: none; }
+
+    .to-top {
+      position: fixed; right: 16px; bottom: 18px; z-index: 35;
+      width: 46px; height: 46px; border-radius: 50%; border: 0;
+      background: var(--grad-main); color: #fff; font-size: 20px; font-weight: 800;
+      cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .to-top.visible { opacity: 1; pointer-events: auto; }
+    .status { margin-top: 12px; font-size: 14px; font-weight: 600; min-height: 20px; text-align: center; }
+    .fallback-link { display: none; margin-top: 10px; }
+    .fallback-link.show { display: inline-flex; }
+    footer { padding: 24px 0 38px; text-align: center; color: var(--muted); font-size: 13px; }
+    footer a { color: inherit; }
+    details { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
+    summary { font-weight: 700; cursor: pointer; }
+    details p { margin-top: 8px; }
+
+    .ripple { position: absolute; width: 20px; height: 20px; margin: -10px; border-radius: 50%; background: rgba(255,255,255,0.4); pointer-events: none; animation: ripple 0.6s ease-out forwards; }
+    @keyframes ripple { to { transform: scale(18); opacity: 0; } }
+    .spark { position: absolute; bottom: -10px; width: 4px; height: 4px; border-radius: 50%; z-index: -1; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); pointer-events: none; animation: rise linear infinite; }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 100% { transform: translateY(-105vh); opacity: 0; } }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <header>
+    <div class="wrap">
+      <div class="nav">
+        <div class="brand" translate="no">
+          <div class="logo-dot">
+            <img data-photo="logo.jpg" data-initials="SZ" alt="Study Zone" />
+          </div>
+          <div>Study Zone <small>URGANCH</small></div>
+        </div>
+        <div class="nav-actions">
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu">☀️</button>
+          <button class="icon-btn" id="menuBtn" type="button" aria-expanded="false" aria-label="Menyu">☰</button>
+        </div>
+      </div>
+      <div class="drawer" id="drawer">
+        <div class="drawer-inner">
+          <a href="#features">Ko‘nikmalar</a>
+          <a href="#courses">Kurslar</a>
+          <a href="#teachers">Jamoa</a>
+          <a href="#faq">Savollar</a>
+          <a href="#register">Kursga yozilish</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="reveal show">
+      <div class="eyebrow">Qabul ochiq</div>
+      <h1>Bilimda <span class="grad-text">yuqori natija</span> — tizimli tayyorgarlik</h1>
+      <p class="muted" style="font-size: 16px;">
+        General English, Multilevel, IELTS, CEFR, Tarix va huquq, Matematika hamda Ona tili. Urganch, Buxoro 34 (Dinamo zali yonida).
+      </p>
+      <div class="btn-stack">
+        <a class="btn btn-primary magnetic" href="#register">Sinov darsiga yozilish →</a>
+        <a class="btn btn-ghost" href="https://t.me/studyzone_admin" target="_blank" rel="noopener noreferrer">Telegram: @studyzone_admin</a>
+        <a class="btn btn-ghost" id="igHeroLink" href="https://www.instagram.com/study_zone_centre" target="_blank" rel="noopener noreferrer">Instagram: @study_zone_centre</a>
+        <a class="btn btn-ghost" href="tel:+998930900473">📞 +998 93 090 04 73</a>
+      </div>
+    </section>
+
+    <section id="features" class="reveal">
+      <div class="eyebrow">Metodika</div>
+      <h2>Asosiy ko‘nikmalar</h2>
+      <div class="pills">
+        <span class="pill">🎧 Listening</span>
+        <span class="pill">📖 Reading</span>
+        <span class="pill">✍️ Writing</span>
+        <span class="pill">🗣️ Speaking</span>
+        <span class="pill">📐 Fanlar</span>
+      </div>
+    </section>
+
+    <section id="courses" class="reveal">
+      <div class="eyebrow">Yo‘nalishlar</div>
+      <h2>Kurslar (600 000 so‘m / oy)</h2>
+      <div class="card tilt-card">
+        <h3>General English</h3>
+        <div class="price">600 000 so‘m / oy</div>
+        <button class="btn btn-ghost course-btn" type="button" data-course="General English">Kursga yozilish</button>
+      </div>
+      <div class="card tilt-card">
+        <h3>Multilevel</h3>
+        <div class="price">600 000 so‘m / oy</div>
+        <button class="btn btn-ghost course-btn" type="button" data-course="Multilevel">Kursga yozilish</button>
+      </div>
+      <div class="card card-highlight tilt-card">
+        <h3>IELTS &amp; CEFR</h3>
+        <div class="price">600 000 so‘m / oy</div>
+        <button class="btn btn-gold course-btn" type="button" data-course="IELTS & CEFR">Kursga yozilish</button>
+      </div>
+      <div class="card tilt-card">
+        <h3>Tarix va huquq</h3>
+        <div class="price">600 000 so‘m / oy</div>
+        <button class="btn btn-ghost course-btn" type="button" data-course="Tarix va huquq">Kursga yozilish</button>
+      </div>
+      <div class="card tilt-card">
+        <h3>Matematika</h3>
+        <div class="price">600 000 so‘m / oy</div>
+        <button class="btn btn-ghost course-btn" type="button" data-course="Matematika">Kursga yozilish</button>
+      </div>
+      <div class="card tilt-card">
+        <h3>Ona tili</h3>
+        <div class="price">600 000 so‘m / oy</div>
+        <button class="btn btn-ghost course-btn" type="button" data-course="Ona tili">Kursga yozilish</button>
+      </div>
+    </section>
+
+    <section id="teachers" class="reveal">
+      <div class="eyebrow">Ustozlar</div>
+      <h2>Jamoa</h2>
+
+      <div class="card tilt-card">
+        <div class="team-hero-img">
+          <img data-photo="team-english.jpg" data-initials="EN TEAM" alt="Ingliz tili jamoasi" loading="lazy" />
+        </div>
+        <h3>Ingliz tili ustozlari jamoasi</h3>
+        <p class="muted">General English, Multilevel, IELTS va CEFR.</p>
+      </div>
+
+      <div class="card teacher-row tilt-card">
+        <div class="avatar"><img data-photo="alisher.jpg" data-initials="AX" alt="Alisher Xasanov" loading="lazy" /></div>
+        <div><strong>Alisher Xasanov</strong><div class="muted">IELTS 8.0 · CEFR C1</div></div>
+      </div>
+
+      <div class="card teacher-row tilt-card">
+        <div class="avatar"><img data-photo="guzal.jpg" data-initials="GY" alt="Guzal Yarmatova" loading="lazy" /></div>
+        <div><strong>Guzal Yarmatova</strong><div class="muted">CEFR C1</div></div>
+      </div>
+
+      <div class="card teacher-row tilt-card">
+        <div class="avatar"><img data-photo="javokhir.jpg" data-initials="JA" alt="Javohir Alloyorov" loading="lazy" /></div>
+        <div><strong>Javohir Alloyorov</strong><div class="muted">IELTS 8.0</div></div>
+      </div>
+
+      <div class="card teacher-row tilt-card">
+        <div class="avatar"><img data-photo="doniyor.jpg" data-initials="DJ" alt="Doniyor Jumanazarov" loading="lazy" /></div>
+        <div><strong>Doniyor Jumanazarov</strong><div class="muted">Tarix va huquq</div></div>
+      </div>
+
+      <div class="card teacher-row tilt-card">
+        <div class="avatar"><img data-photo="umrbek.jpg" data-initials="AU" alt="Abdullayev Umrbek" loading="lazy" /></div>
+        <div><strong>Abdullayev Umrbek</strong><div class="muted">Matematika</div></div>
+      </div>
+
+      <div class="card teacher-row tilt-card">
+        <div class="avatar">SB</div>
+        <div><strong>Sanobar Boltayeva</strong><div class="muted">Ona tili</div></div>
+      </div>
+    </section>
+
+    <section id="faq" class="reveal">
+      <div class="eyebrow">Savol-javob</div>
+      <h2>FAQ</h2>
+      <details><summary>Narxlar qancha?</summary><p class="muted">Barcha kurslar oyiga 600 000 so‘m.</p></details>
+      <details><summary>Manzil qayerda?</summary><p class="muted">Urganch, Buxoro 34 (Dinamo zali yonida).</p></details>
+    </section>
+
+    <section id="register" class="reveal">
+      <div class="register-card">
+        <div class="eyebrow">Kursga yozilish</div>
+        <h2>Joyingizni band qiling</h2>
+        <form id="leadForm" novalidate>
+          <label>Ismingiz <input type="text" id="name" placeholder="Masalan: Azizbek" required /></label>
+          <label>Telefon raqam <input type="tel" id="phone" value="+998 " required /></label>
+          <label>Yo‘nalish
+            <select id="course">
+              <option value="General English">General English</option>
+              <option value="Multilevel">Multilevel</option>
+              <option value="IELTS & CEFR">IELTS &amp; CEFR</option>
+              <option value="Tarix va huquq">Tarix va huquq</option>
+              <option value="Matematika">Matematika</option>
+              <option value="Ona tili">Ona tili</option>
+            </select>
+          </label>
+          <div class="eyebrow" style="margin-bottom: 6px;">Qulay vaqt</div>
+          <div class="slots" id="slots">
+            <button type="button" class="slot active" data-slot="Ertalab">Ertalab</button>
+            <button type="button" class="slot" data-slot="Kunduzi">Kunduzi</button>
+            <button type="button" class="slot" data-slot="Kechqurun">Kechqurun</button>
+          </div>
+          <button class="btn btn-primary magnetic" type="submit">Telegram orqali yuborish →</button>
+          <div class="status" id="status"></div>
+          <a class="btn btn-ghost fallback-link" id="tgFallback" target="_blank" rel="noopener noreferrer">Telegramni qo‘lda ochish</a>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer translate="no">
+    Study Zone • Urganch, Buxoro 34 • <a href="tel:+998930900473">+998 93 090 04 73</a> • <a href="tel:+998914337775">+998 91 433 77 75</a> • <a id="igFooterLink" href="https://www.instagram.com/study_zone_centre" target="_blank" rel="noopener noreferrer">Instagram</a>
+  </footer>
+  <button class="to-top" id="toTop" type="button" aria-label="Yuqoriga">↑</button>
+
+  <script>
+    const TELEGRAM_TARGET = "studyzone_admin";
+    const INSTAGRAM_URL = "https://www.instagram.com/study_zone_centre";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    document.querySelectorAll("#igHeroLink, #igFooterLink").forEach((el) => { el.href = INSTAGRAM_URL; });
+
+    document.querySelectorAll("img[data-photo]").forEach((img) => {
+      const file = img.dataset.photo;
+      const candidates = [`images/${file}`, file];
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= candidates.length) {
+          const box = img.parentElement;
+          img.remove();
+          box.textContent = img.dataset.initials || "SZ";
+          return;
+        }
+        img.src = candidates[idx++];
+      };
+      img.addEventListener("error", tryNext);
+      tryNext();
+    });
+
+    const progressBar = document.getElementById("progressBar");
+    const toTop = document.getElementById("toTop");
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = h > 0 ? (window.scrollY / h) * 100 + "%" : "0%";
+      toTop.classList.toggle("visible", window.scrollY > 360);
+    }, { passive: true });
+    toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" }));
+
+    const themeBtn = document.getElementById("themeBtn");
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      themeBtn.textContent = next === "dark" ? "☀️" : "🌙";
+    });
+
+    const menuBtn = document.getElementById("menuBtn");
+    const drawer = document.getElementById("drawer");
+    menuBtn.addEventListener("click", () => drawer.classList.toggle("open"));
+    drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => drawer.classList.remove("open")));
+
+    const courseSelect = document.getElementById("course");
+    document.querySelectorAll(".course-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        courseSelect.value = btn.dataset.course;
+        document.getElementById("register").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+      });
+    });
+
+    let selectedSlot = "Ertalab";
+    document.querySelectorAll(".slot").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".slot").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedSlot = btn.dataset.slot;
+      });
+    });
+
+    if (!reducedMotion) {
+      document.querySelectorAll(".tilt-card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          card.style.setProperty("--my", `${e.clientY - r.top}px`);
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -4;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 4;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        });
+        card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+      });
+
+      document.querySelectorAll(".magnetic").forEach((btn) => {
+        btn.addEventListener("pointermove", (e) => {
+          const r = btn.getBoundingClientRect();
+          const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+          const dy = ((e.clientY - r.top) / r.height - 0.5) * 4;
+          btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        });
+        btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
+      });
+
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement("span");
+        d.className = "spark";
+        d.style.left = Math.random() * 100 + "%";
+        d.style.animationDuration = 7 + Math.random() * 9 + "s";
+        d.style.animationDelay = -Math.random() * 12 + "s";
+        document.querySelector(".bg-layer").appendChild(d);
+      }
+
+      document.querySelectorAll(".btn").forEach((b) => {
+        b.addEventListener("pointerdown", (e) => {
+          const r = b.getBoundingClientRect();
+          const w = document.createElement("span");
+          w.className = "ripple";
+          w.style.left = e.clientX - r.left + "px";
+          w.style.top = e.clientY - r.top + "px";
+          b.appendChild(w);
+          setTimeout(() => w.remove(), 600);
+        });
+      });
+    }
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("show"); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+    const phoneInput = document.getElementById("phone");
+    document.getElementById("leadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const status = document.getElementById("status");
+      const fallback = document.getElementById("tgFallback");
+      const name = document.getElementById("name").value.trim();
+      const digits = phoneInput.value.replace(/\D/g, "");
+      const norm = digits.length === 9 ? "998" + digits : digits;
+      const phone = norm.startsWith("998") && norm.length === 12 ? "+" + norm : null;
+      if (name.length < 2 || !phone) {
+        status.style.color = "#fbbf24";
+        status.textContent = "Ism va O‘zbekiston raqamini kiriting.";
+        return;
+      }
+      const text = `Yangi ariza (Study Zone):\nIsm: ${name}\nTel: ${phone}\nKurs: ${courseSelect.value}\nVaqt: ${selectedSlot}`;
+      const url = `https://t.me/${TELEGRAM_TARGET}?text=${encodeURIComponent(text)}`;
+      fallback.href = url;
+      fallback.classList.add("show");
+      const popup = window.open(url, "_blank");
+      if (popup) popup.opener = null;
+      status.style.color = "#22d3ee";
+      status.textContent = popup ? "Telegram ochildi." : "Brauzer blokladi — pastdagi tugmani bosing.";
+    });
+  </script>
+</body>
+</html>
